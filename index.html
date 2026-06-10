@@ -1,296 +1,296 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flanders Schools Explorer</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flanders Schools Explorer</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 
-    <style>
-        /* Custom UI Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #f8fafc; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        
-        #map { z-index: 10; }
-        .school-card { transition: all 0.2s ease-in-out; }
-        .school-card:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-color: #3b82f6; }
-    </style>
+    <style>
+        /* Custom UI Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        #map { z-index: 10; }
+        .school-card { transition: all 0.2s ease-in-out; }
+        .school-card:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-color: #3b82f6; }
+    </style>
 </head>
 <body class="bg-gray-50 h-screen overflow-hidden flex flex-col font-sans text-gray-800">
 
-    <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-4 flex justify-between items-center z-20">
-        <div class="flex items-center gap-3">
-            <div class="bg-blue-600 text-white p-2 rounded-lg">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0v6m0-6l-9-5m9 5l9-5"></path></svg>
-            </div>
-            <h1 class="text-2xl font-bold text-gray-900">Flanders School Explorer</h1>
-        </div>
-        <div class="text-sm text-gray-500 font-medium" id="status-text">Loading data...</div>
-    </header>
+    <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-4 flex justify-between items-center z-20">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-600 text-white p-2 rounded-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0v6m0-6l-9-5m9 5l9-5"></path></svg>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900">Flanders School Explorer</h1>
+        </div>
+        <div class="text-sm text-gray-500 font-medium" id="status-text">Loading data...</div>
+    </header>
 
-    <main class="flex-1 flex overflow-hidden">
-        
-        <aside class="w-1/3 bg-white border-r border-gray-200 flex flex-col h-full z-20 shadow-lg">
-            
-            <div class="grid grid-cols-2 gap-4 p-5 bg-gray-50 border-b border-gray-200">
-                <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                    <p class="text-sm text-gray-500 font-semibold mb-1">Total Schools</p>
-                    <p class="text-3xl font-bold text-gray-800" id="stat-total">0</p>
-                </div>
-                <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                    <p class="text-sm text-gray-500 font-semibold mb-1">Top Tier (Excellent)</p>
-                    <p class="text-3xl font-bold text-green-600" id="stat-elite">0</p>
-                </div>
-            </div>
+    <main class="flex-1 flex overflow-hidden">
+        
+        <aside class="w-1/3 bg-white border-r border-gray-200 flex flex-col h-full z-20 shadow-lg">
+            
+            <div class="grid grid-cols-2 gap-4 p-5 bg-gray-50 border-b border-gray-200">
+                <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Total Schools</p>
+                    <p class="text-3xl font-bold text-gray-800" id="stat-total">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                    <p class="text-sm text-gray-500 font-semibold mb-1">Top Tier (Excellent)</p>
+                    <p class="text-3xl font-bold text-green-600" id="stat-elite">0</p>
+                </div>
+            </div>
 
-            <div class="p-5 border-b border-gray-200">
-                <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Filters</h3>
-                <div class="flex flex-col gap-3">
-                    <select id="filter-quality" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none">
-                        <option value="All">All Quality Ratings</option>
-                        <option value="Excellent">Excellent / Elite</option>
-                        <option value="Good">Good / Stable</option>
-                        <option value="Moderate">Moderate / Varies</option>
-                    </select>
-                    <select id="filter-city" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none">
-                        <option value="All">All Municipalities</option>
-                    </select>
-                </div>
-            </div>
+            <div class="p-5 border-b border-gray-200">
+                <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Filters</h3>
+                <div class="flex flex-col gap-3">
+                    <select id="filter-quality" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none">
+                        <option value="All">All Quality Ratings</option>
+                        <option value="Excellent">Excellent / Elite</option>
+                        <option value="Good">Good / Stable</option>
+                        <option value="Moderate">Moderate / Varies</option>
+                    </select>
+                    <select id="filter-city" class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none">
+                        <option value="All">All Municipalities</option>
+                    </select>
+                </div>
+            </div>
 
-            <div class="flex-1 overflow-y-auto p-4" id="school-list">
-                </div>
-        </aside>
+            <div class="flex-1 overflow-y-auto p-4" id="school-list">
+                </div>
+        </aside>
 
-        <section class="w-2/3 h-full relative">
-            <div id="map" class="w-full h-full"></div>
-            
-            <div id="file-overlay" class="absolute inset-0 bg-white/90 backdrop-blur-sm z-[9999] hidden flex-col items-center justify-center p-8 text-center">
-                <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-md border border-gray-200">
-                    <svg class="w-16 h-16 text-blue-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Local File Required</h2>
-                    <p class="text-gray-600 mb-6 text-sm">Because you are running this locally, the browser blocked auto-loading the CSV. Please select your <b>Flanders_schools.csv</b> file below to continue.</p>
-                    <input type="file" id="csv-upload" accept=".csv" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"/>
-                </div>
-            </div>
-        </section>
-    </main>
+        <section class="w-2/3 h-full relative">
+            <div id="map" class="w-full h-full"></div>
+            
+            <div id="file-overlay" class="absolute inset-0 bg-white/90 backdrop-blur-sm z-[9999] hidden flex-col items-center justify-center p-8 text-center">
+                <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-md border border-gray-200">
+                    <svg class="w-16 h-16 text-blue-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Local File Required</h2>
+                    <p class="text-gray-600 mb-6 text-sm">Because you are running this locally, the browser blocked auto-loading the CSV. Please select your <b>Flanders_schools.csv</b> file below to continue.</p>
+                    <input type="file" id="csv-upload" accept=".csv" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"/>
+                </div>
+            </div>
+        </section>
+    </main>
 
-    <script>
-        // Dictionary to assign rough coordinates to Flanders municipalities 
-        const MUNI_COORDS = {
-            "Gent": [51.05, 3.7303], "Antwerp": [51.2194, 4.4025], "Sint Niklaas": [51.1646, 4.1395], 
-            "Aalst": [50.936, 4.0355], "Aalter": [51.0833, 3.45], "Aarschot": [50.9869, 4.835], 
-            "Alken": [50.8756, 5.3068], "Arendonk": [51.3197, 5.0863], "Asse": [50.9096, 4.1985], 
-            "Beernem": [51.1408, 3.3323], "Beersel": [50.7656, 4.3079], "Berlaar": [51.1177, 4.6559], 
-            "Brugges": [51.2093, 3.2247], "De Panne": [51.1, 2.5833], "Deerlijk": [50.8529, 3.3541], 
-            "Deinze": [50.9833, 3.5273], "Dendermond": [51.0281, 4.1011], "Duern": [51.2186, 4.4593], 
-            "Diepenbeek": [50.908, 5.419], "Eeklo": [51.1833, 3.5667], "Edegem": [51.1555, 4.4455], 
-            "Evergem": [51.1086, 3.7077], "Genk": [50.965, 5.5008], "Geel": [51.1609, 4.9953], 
-            "Geraardsbergen": [50.7712, 3.8809], "ham": [51.1, 5.1667], "Hamme": [51.0967, 4.1378], 
-            "Hasselt": [50.9307, 5.3325], "Heusden Zolder": [51.0232, 5.2762], "leper": [50.8511, 2.8857], 
-            "Kortrijk": [50.828, 3.265], "Menen": [50.7963, 3.1235], "Roeselare": [50.9444, 3.1247], 
-            "Ronse": [50.7485, 3.6009], "Ledeberg (Ghent)": [51.0384, 3.7431], "Mechelen": [51.0257, 4.4776], 
-            "Lier": [51.1311, 4.5704], "Leuven": [50.8798, 4.7005], "Overijse": [50.7725, 4.5367], 
-            "Ranst": [51.1895, 4.5626], "Londerzeel": [51.0022, 4.3005], "Leopoldsburg": [51.1178, 5.2599], 
-            "Lommel": [51.2307, 5.3077], "Oostende": [51.2154, 2.9287], "Nieuwpoort": [51.1293, 2.7513], 
-            "Oudenaarde": [50.8405, 3.6044], "Langemark-Poelkapelle": [50.9137, 2.9189], 
-            "Kruishoutem (Kruisem)": [50.9056, 3.5273], "Kapellen (Antwerp province)": [51.3149, 4.436], 
-            "Veltem-Beisem": [50.902, 4.619]
-        };
+    <script>
+        // Dictionary to assign rough coordinates to Flanders municipalities 
+        const MUNI_COORDS = {
+            "Gent": [51.05, 3.7303], "Antwerp": [51.2194, 4.4025], "Sint Niklaas": [51.1646, 4.1395], 
+            "Aalst": [50.936, 4.0355], "Aalter": [51.0833, 3.45], "Aarschot": [50.9869, 4.835], 
+            "Alken": [50.8756, 5.3068], "Arendonk": [51.3197, 5.0863], "Asse": [50.9096, 4.1985], 
+            "Beernem": [51.1408, 3.3323], "Beersel": [50.7656, 4.3079], "Berlaar": [51.1177, 4.6559], 
+            "Brugges": [51.2093, 3.2247], "De Panne": [51.1, 2.5833], "Deerlijk": [50.8529, 3.3541], 
+            "Deinze": [50.9833, 3.5273], "Dendermond": [51.0281, 4.1011], "Duern": [51.2186, 4.4593], 
+            "Diepenbeek": [50.908, 5.419], "Eeklo": [51.1833, 3.5667], "Edegem": [51.1555, 4.4455], 
+            "Evergem": [51.1086, 3.7077], "Genk": [50.965, 5.5008], "Geel": [51.1609, 4.9953], 
+            "Geraardsbergen": [50.7712, 3.8809], "ham": [51.1, 5.1667], "Hamme": [51.0967, 4.1378], 
+            "Hasselt": [50.9307, 5.3325], "Heusden Zolder": [51.0232, 5.2762], "leper": [50.8511, 2.8857], 
+            "Kortrijk": [50.828, 3.265], "Menen": [50.7963, 3.1235], "Roeselare": [50.9444, 3.1247], 
+            "Ronse": [50.7485, 3.6009], "Ledeberg (Ghent)": [51.0384, 3.7431], "Mechelen": [51.0257, 4.4776], 
+            "Lier": [51.1311, 4.5704], "Leuven": [50.8798, 4.7005], "Overijse": [50.7725, 4.5367], 
+            "Ranst": [51.1895, 4.5626], "Londerzeel": [51.0022, 4.3005], "Leopoldsburg": [51.1178, 5.2599], 
+            "Lommel": [51.2307, 5.3077], "Oostende": [51.2154, 2.9287], "Nieuwpoort": [51.1293, 2.7513], 
+            "Oudenaarde": [50.8405, 3.6044], "Langemark-Poelkapelle": [50.9137, 2.9189], 
+            "Kruishoutem (Kruisem)": [50.9056, 3.5273], "Kapellen (Antwerp province)": [51.3149, 4.436], 
+            "Veltem-Beisem": [50.902, 4.619]
+        };
 
-        let map, markersLayer;
-        let schoolData = [];
+        let map, markersLayer;
+        let schoolData = [];
 
-        // 1. Initialize Map
-        function initMap() {
-            // Center map roughly on Flanders, Belgium
-            map = L.map('map', {zoomControl: false}).setView([51.02, 4.45], 9);
-            L.control.zoom({ position: 'bottomright' }).addTo(map);
+        // 1. Initialize Map
+        function initMap() {
+            // Center map roughly on Flanders, Belgium
+            map = L.map('map', {zoomControl: false}).setView([51.02, 4.45], 9);
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-            // Add beautiful minimal light theme map tiles
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; OpenStreetMap contributors & CartoDB',
-                subdomains: 'abcd',
-                maxZoom: 19
-            }).addTo(map);
+            // Add beautiful minimal light theme map tiles
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap contributors & CartoDB',
+                subdomains: 'abcd',
+                maxZoom: 19
+            }).addTo(map);
 
-            markersLayer = L.featureGroup().addTo(map);
-        }
+            markersLayer = L.featureGroup().addTo(map);
+        }
 
-        // 2. Parse Quality strings safely into categories and UI colors
-        function parseQuality(qStr) {
-            if(!qStr) return { label: 'Unknown', color: 'bg-gray-100 text-gray-800', hex: '#9ca3af', cat: 'Unknown' };
-            const q = String(qStr).toLowerCase();
-            
-            if(q.includes('elite') || q.includes('recomended') || q.includes('recommended') || q.includes('⭐⭐⭐⭐')) {
-                return { label: 'Excellent', color: 'bg-green-100 text-green-800', hex: '#10b981', cat: 'Excellent' };
-            }
-            if(q.includes('good') || q.includes('⭐⭐⭐')) {
-                return { label: 'Good', color: 'bg-blue-100 text-blue-800', hex: '#3b82f6', cat: 'Good' };
-            }
-            return { label: 'Moderate', color: 'bg-amber-100 text-amber-800', hex: '#f59e0b', cat: 'Moderate' };
-        }
+        // 2. Parse Quality strings safely into categories and UI colors
+        function parseQuality(qStr) {
+            if(!qStr) return { label: 'Unknown', color: 'bg-gray-100 text-gray-800', hex: '#9ca3af', cat: 'Unknown' };
+            const q = String(qStr).toLowerCase();
+            
+            if(q.includes('elite') || q.includes('recomended') || q.includes('recommended') || q.includes('⭐⭐⭐⭐')) {
+                return { label: 'Excellent', color: 'bg-green-100 text-green-800', hex: '#10b981', cat: 'Excellent' };
+            }
+            if(q.includes('good') || q.includes('⭐⭐⭐')) {
+                return { label: 'Good', color: 'bg-blue-100 text-blue-800', hex: '#3b82f6', cat: 'Good' };
+            }
+            return { label: 'Moderate', color: 'bg-amber-100 text-amber-800', hex: '#f59e0b', cat: 'Moderate' };
+        }
 
-        // 3. Process the CSV data
-        function processData(data) {
-            schoolData = [];
-            let cities = new Set();
-            let eliteCount = 0;
+        // 3. Process the CSV data
+        function processData(data) {
+            schoolData = [];
+            let cities = new Set();
+            let eliteCount = 0;
 
-            // Start from row 1 to skip the mega-header
-            for(let i = 1; i < data.length; i++) {
-                const row = data[i];
-                if(row.length < 5) continue; // skip bad rows
+            // Start from row 1 to skip the mega-header
+            for(let i = 1; i < data.length; i++) {
+                const row = data[i];
+                if(row.length < 5) continue; // skip bad rows
 
-                const name = row[0];
-                const city = row[1];
-                const level = row[2];
-                const language = row[3];
-                const qualityStr = row[4];
-                const fee = row[5];
+                const name = row[0];
+                const city = row[1];
+                const level = row[2];
+                const language = row[3];
+                const qualityStr = row[4];
+                const fee = row[5];
 
-                if(!name || !city) continue;
+                if(!name || !city) continue;
 
-                // Grab coordinates, add slight random jitter so markers in same city don't completely overlap
-                let baseCoords = MUNI_COORDS[city] || [51.0, 4.0];
-                let lat = baseCoords[0] + (Math.random() - 0.5) * 0.03;
-                let lng = baseCoords[1] + (Math.random() - 0.5) * 0.03;
+                // Grab coordinates, add slight random jitter so markers in same city don't completely overlap
+                let baseCoords = MUNI_COORDS[city] || [51.0, 4.0];
+                let lat = baseCoords[0] + (Math.random() - 0.5) * 0.03;
+                let lng = baseCoords[1] + (Math.random() - 0.5) * 0.03;
 
-                const qData = parseQuality(qualityStr);
-                cities.add(city);
-                if(qData.cat === 'Excellent') eliteCount++;
+                const qData = parseQuality(qualityStr);
+                cities.add(city);
+                if(qData.cat === 'Excellent') eliteCount++;
 
-                schoolData.push({ id: i, name, city, level, language, qualityStr, fee, lat, lng, qData });
-            }
+                schoolData.push({ id: i, name, city, level, language, qualityStr, fee, lat, lng, qData });
+            }
 
-            // Update Stats
-            document.getElementById('stat-total').innerText = schoolData.length;
-            document.getElementById('stat-elite').innerText = eliteCount;
-            document.getElementById('status-text').innerText = "Data loaded automatically";
+            // Update Stats
+            document.getElementById('stat-total').innerText = schoolData.length;
+            document.getElementById('stat-elite').innerText = eliteCount;
+            document.getElementById('status-text').innerText = "Data loaded automatically";
 
-            // Populate City Filter
-            const cityFilter = document.getElementById('filter-city');
-            Array.from(cities).sort().forEach(c => {
-                let opt = document.createElement('option');
-                opt.value = c;
-                opt.innerText = c;
-                cityFilter.appendChild(opt);
-            });
+            // Populate City Filter
+            const cityFilter = document.getElementById('filter-city');
+            Array.from(cities).sort().forEach(c => {
+                let opt = document.createElement('option');
+                opt.value = c;
+                opt.innerText = c;
+                cityFilter.appendChild(opt);
+            });
 
-            renderDashboard();
-        }
+            renderDashboard();
+        }
 
-        // 4. Render map markers and list items
-        function renderDashboard() {
-            markersLayer.clearLayers();
-            const listContainer = document.getElementById('school-list');
-            listContainer.innerHTML = '';
+        // 4. Render map markers and list items
+        function renderDashboard() {
+            markersLayer.clearLayers();
+            const listContainer = document.getElementById('school-list');
+            listContainer.innerHTML = '';
 
-            const filterQ = document.getElementById('filter-quality').value;
-            const filterC = document.getElementById('filter-city').value;
+            const filterQ = document.getElementById('filter-quality').value;
+            const filterC = document.getElementById('filter-city').value;
 
-            schoolData.forEach(school => {
-                // Apply Filters
-                if(filterQ !== 'All' && school.qData.cat !== filterQ) return;
-                if(filterC !== 'All' && school.city !== filterC) return;
+            schoolData.forEach(school => {
+                // Apply Filters
+                if(filterQ !== 'All' && school.qData.cat !== filterQ) return;
+                if(filterC !== 'All' && school.city !== filterC) return;
 
-                // 1. Create Map Marker
-                const customIcon = L.divIcon({
-                    className: '',
-                    html: `<div style="background-color: ${school.qData.hex}; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 4px rgba(0,0,0,0.4);"></div>`,
-                    iconSize: [14, 14], iconAnchor: [7, 7]
-                });
+                // 1. Create Map Marker
+                const customIcon = L.divIcon({
+                    className: '',
+                    html: `<div style="background-color: ${school.qData.hex}; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 4px rgba(0,0,0,0.4);"></div>`,
+                    iconSize: [14, 14], iconAnchor: [7, 7]
+                });
 
-                const popupContent = `
-                    <div class="font-sans">
-                        <h4 class="font-bold text-md text-gray-800 mb-1">${school.name}</h4>
-                        <p class="text-sm text-gray-600 mb-2">${school.city} &bull; ${school.level}</p>
-                        <span class="inline-block px-2 py-1 rounded text-xs font-semibold ${school.qData.color} mb-2">${school.qData.label}</span>
-                        <p class="text-xs text-gray-500"><b>Language:</b> ${school.language}</p>
-                        <p class="text-xs text-gray-500"><b>Fee:</b> ${school.fee}</p>
-                    </div>
-                `;
+                const popupContent = `
+                    <div class="font-sans">
+                        <h4 class="font-bold text-md text-gray-800 mb-1">${school.name}</h4>
+                        <p class="text-sm text-gray-600 mb-2">${school.city} &bull; ${school.level}</p>
+                        <span class="inline-block px-2 py-1 rounded text-xs font-semibold ${school.qData.color} mb-2">${school.qData.label}</span>
+                        <p class="text-xs text-gray-500"><b>Language:</b> ${school.language}</p>
+                        <p class="text-xs text-gray-500"><b>Fee:</b> ${school.fee}</p>
+                    </div>
+                `;
 
-                const marker = L.marker([school.lat, school.lng], { icon: customIcon })
-                    .bindPopup(popupContent)
-                    .addTo(markersLayer);
+                const marker = L.marker([school.lat, school.lng], { icon: customIcon })
+                    .bindPopup(popupContent)
+                    .addTo(markersLayer);
 
-                // 2. Create Sidebar List Item
-                const card = document.createElement('div');
-                card.className = "school-card bg-white p-4 rounded-xl border border-gray-200 mb-3 cursor-pointer shadow-sm relative";
-                card.innerHTML = `
-                    <div class="flex justify-between items-start mb-1">
-                        <h4 class="font-bold text-gray-800 leading-tight w-3/4">${school.name}</h4>
-                        <span class="text-[10px] font-bold px-2 py-1 rounded ${school.qData.color}">${school.qData.label}</span>
-                    </div>
-                    <p class="text-xs text-gray-500 mb-2"><i class="text-gray-400 mr-1">📍</i>${school.city}</p>
-                    <div class="flex justify-between items-center mt-3">
-                        <span class="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-1 rounded">${school.language.split(' ')[0]}</span>
-                        <span class="text-xs font-semibold text-gray-700">${school.fee.split(';')[1] || school.fee}</span>
-                    </div>
-                `;
-                
-                // Clicking list centers the map and opens the popup
-                card.onclick = () => {
-                    map.flyTo([school.lat, school.lng], 14, {duration: 1.5});
-                    marker.openPopup();
-                };
+                // 2. Create Sidebar List Item
+                const card = document.createElement('div');
+                card.className = "school-card bg-white p-4 rounded-xl border border-gray-200 mb-3 cursor-pointer shadow-sm relative";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-1">
+                        <h4 class="font-bold text-gray-800 leading-tight w-3/4">${school.name}</h4>
+                        <span class="text-[10px] font-bold px-2 py-1 rounded ${school.qData.color}">${school.qData.label}</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-2"><i class="text-gray-400 mr-1">📍</i>${school.city}</p>
+                    <div class="flex justify-between items-center mt-3">
+                        <span class="text-xs font-medium bg-gray-100 text-gray-600 px-2 py-1 rounded">${school.language.split(' ')[0]}</span>
+                        <span class="text-xs font-semibold text-gray-700">${school.fee.split(';')[1] || school.fee}</span>
+                    </div>
+                `;
+                
+                // Clicking list centers the map and opens the popup
+                card.onclick = () => {
+                    map.flyTo([school.lat, school.lng], 14, {duration: 1.5});
+                    marker.openPopup();
+                };
 
-                listContainer.appendChild(card);
-            });
+                listContainer.appendChild(card);
+            });
 
-            // Adjust map view to fit new points
-            if(markersLayer.getLayers().length > 0) {
-                map.fitBounds(markersLayer.getBounds(), { padding: [50, 50], maxZoom: 12 });
-            }
-        }
+            // Adjust map view to fit new points
+            if(markersLayer.getLayers().length > 0) {
+                map.fitBounds(markersLayer.getBounds(), { padding: [50, 50], maxZoom: 12 });
+            }
+        }
 
-        // Attach listeners
-        document.getElementById('filter-quality').addEventListener('change', renderDashboard);
-        document.getElementById('filter-city').addEventListener('change', renderDashboard);
+        // Attach listeners
+        document.getElementById('filter-quality').addEventListener('change', renderDashboard);
+        document.getElementById('filter-city').addEventListener('change', renderDashboard);
 
-        // Bootstrap App
-        window.onload = () => {
-            initMap();
-            
-            // Try to auto-load CSV (Works perfectly on GitHub Pages)
-            Papa.parse('Flanders_schools.csv', {
-                download: true,
-                skipEmptyLines: true,
-                complete: function(results) {
-                    processData(results.data);
-                },
-                error: function() {
-                    // Fallback for local files blocking automated downloads (CORS)
-                    document.getElementById('status-text').innerText = "Action required";
-                    document.getElementById('file-overlay').classList.remove('hidden');
-                    document.getElementById('file-overlay').classList.add('flex');
-                }
-            });
+        // Bootstrap App
+        window.onload = () => {
+            initMap();
+            
+            // Try to auto-load CSV (Works perfectly on GitHub Pages)
+            Papa.parse('Flanders_schools.csv', {
+                download: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    processData(results.data);
+                },
+                error: function() {
+                    // Fallback for local files blocking automated downloads (CORS)
+                    document.getElementById('status-text').innerText = "Action required";
+                    document.getElementById('file-overlay').classList.remove('hidden');
+                    document.getElementById('file-overlay').classList.add('flex');
+                }
+            });
 
-            // Fallback Upload Listener
-            document.getElementById('csv-upload').addEventListener('change', function(e) {
-                const file = e.target.files[0];
-                if(file) {
-                    Papa.parse(file, {
-                        skipEmptyLines: true,
-                        complete: function(results) {
-                            document.getElementById('file-overlay').classList.add('hidden');
-                            processData(results.data);
-                        }
-                    });
-                }
-            });
-        };
-    </script>
+            // Fallback Upload Listener
+            document.getElementById('csv-upload').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if(file) {
+                    Papa.parse(file, {
+                        skipEmptyLines: true,
+                        complete: function(results) {
+                            document.getElementById('file-overlay').classList.add('hidden');
+                            processData(results.data);
+                        }
+                    });
+                }
+            });
+        };
+    </script>
 </body>
 </html>
